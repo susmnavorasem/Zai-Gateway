@@ -1,0 +1,22 @@
+# Local development overrides.
+# Copy to docker-compose.override.yml — Compose auto-merges it on `up`.
+#   cp docker-compose.override.yml.example docker-compose.override.yml
+#
+# Mounts the source tree for live editing and enables uvicorn --reload.
+services:
+  zai-gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      # Mount entire source for hot reload (overlays the image's /app).
+      - .:/app
+      # Keep state writable; secrets stay read-only.
+      - ./accounts.json:/app/accounts.json:ro
+      - ./accounts_state.json:/app/accounts_state.json
+      - ./.env:/app/.env:ro
+    # Override entrypoint+command for autoreload during development.
+    entrypoint: []
+    command: uvicorn main:app --host 0.0.0.0 --port 12006 --reload
+    environment:
+      LOG_LEVEL: DEBUG

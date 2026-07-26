@@ -1,0 +1,18 @@
+{
+  "_comment": "Optional GUI overrides. Values here override the gateway ../.env and built-in defaults, but are themselves overridden by OS environment variables. Delete keys you do not need.",
+  "_comment_proxy_api_key": "REQUIRED for admin calls. Same value as PROXY_API_KEY in ../.env. Sent as 'Authorization: Bearer <key>'. If omitted, the GUI prompts on launch and saves it back here.",
+  "PROXY_API_KEY": "",
+  "_comment_host": "Gateway host. Also read from env SERVER_HOST / ZAI_HOST / GATEWAY_HOST / HOST. 0.0.0.0 is mapped to localhost for reachability.",
+  "host": "localhost",
+  "_comment_port": "Gateway port. Also read from env SERVER_PORT / ZAI_PORT / GATEWAY_PORT / PORT.",
+  "port": 12006,
+  "_comment_accounts_file": "Accounts config path (relative to repo root). Also read from env ACCOUNTS_CONFIG_FILE / ZAI_ACCOUNTS_FILE.",
+  "accounts_file": "accounts.json",
+  "_comment_accounts_state_file": "Runtime state path. Also read from env ACCOUNTS_STATE_FILE / ZAI_ACCOUNTS_STATE_FILE.",
+  "accounts_state_file": "accounts_state.json",
+  "log_file": null,
+  "poll_interval_ms": 5000,
+  "config_editor": "",
+  "_comment_start_command": "Command used by the Start button, run with the repo root as cwd. Defaults to [<python>, 'main.py'] when empty. Also read from env ZAI_START_CMD.",
+  "start_command": ["python", "main.py"]
+}

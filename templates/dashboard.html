@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ZAI Gateway / Dashboard</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>Z</text></svg>" />
+  <!-- Set the theme BEFORE the stylesheet loads to avoid a flash of the wrong
+       theme (FOUC). Mirrors the persistence logic in dashboard.js. -->
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("zai-theme");
+        if (t !== "dark" && t !== "light") {
+          t = (window.matchMedia &&
+                window.matchMedia("(prefers-color-scheme: dark)").matches)
+              ? "dark" : "light";
+        }
+        document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "light");
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="{{ url_for('static', path='dashboard.css') }}" />
+  <script src="{{ url_for('static', path='htmx.min.js') }}" defer></script>
+</head>
+<body>
+  <div class="wrap">
+
+    <!-- Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo">Z</div>
+        <div>
+          <h1>ZAI Gateway</h1>
+          <span class="ver">v{{ app_version }} - dashboard</span>
+        </div>
+      </div>
+      <div class="meta">
+        <div class="meta-item">
+          <span class="k">Status</span>
+          <span class="status-dot v">online</span>
+        </div>
+        <div class="meta-item">
+          <span class="k">Server</span>
+          <span class="v">{{ server_url }}</span>
+        </div>
+        <div class="meta-item">
+          <span class="k">Session</span>
+          <span class="v"><button class="btn icon" data-action="logout" title="Log out">Logout</button></span>
+        </div>
+        <div class="meta-item" id="current-account">
+          <span class="k">Current</span>
+          <span class="v">{{ current_account_id or '-' }}</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Global controls -->
+    <div class="toolbar">
+      <button class="btn primary" data-action="refresh-all">Refresh All</button>
+      <button class="btn" data-action="open-modal">+ Add Account</button>
+      <span id="live-indicator" class="live">Connecting…</span>
+      <span class="spacer"></span>
+      <span class="hint">Auto-refresh every 30s</span>
+      <button class="btn icon theme-toggle" data-action="toggle-theme" title="Toggle theme">D</button>
+    </div>
+
+    <!-- Accounts -->
+    {% if accounts %}
+      <div id="account-grid" class="grid"
+           hx-get="{{ grid_url }}"
+           hx-trigger="every 30s"
+           hx-swap="innerHTML"
+           data-poll-trigger="every 30s">
+        {% for acc in accounts %}
+          {% include "_account_card.html" %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h2>No accounts configured</h2>
+        <p>Add a Z.AI account to start routing requests, or create
+           <code>{{ accounts_file }}</code> with at least one entry.</p>
+        <button class="btn primary" data-action="open-modal" style="margin-top:14px">
+          + Add Account
+        </button>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- Add Account modal -->
+  <div class="modal-backdrop" id="add-modal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="add-title">
+      <h2 id="add-title">Add Account</h2>
+      <p class="sub">Register a new Z.AI API key. It is persisted to
+         <code>{{ accounts_file }}</code> and joins rotation by priority.</p>
+      <div class="modal-error"></div>
+      <form id="add-form" autocomplete="off">
+        <div class="field">
+          <label for="f-name">Name / ID</label>
+          <input id="f-name" name="name" type="text" placeholder="primary" />
+          <span class="help">Optional. If blank, derived from the key hash.</span>
+        </div>
+        <div class="field">
+          <label for="f-key">API Key *</label>
+          <input id="f-key" name="api_key" type="password" placeholder="sk-..." required />
+        </div>
+        <div class="field row">
+          <div>
+            <label for="f-prio">Priority</label>
+            <input id="f-prio" name="priority" type="number" value="0" min="0" />
+          </div>
+        </div>
+        <div class="field row">
+          <div>
+            <label for="f-text">Text Model</label>
+            <input id="f-text" name="text_model" type="text"
+                   placeholder="{{ defaults.text_model }}" />
+          </div>
+          <div>
+            <label for="f-vision">Vision Model</label>
+            <input id="f-vision" name="vision_model" type="text"
+                   placeholder="{{ defaults.vision_model }}" />
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn" data-action="close-modal">Cancel</button>
+          <button type="submit" class="btn primary">Add Account</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toasts" id="toasts"></div>
+
+  <!-- Login overlay (shown until a key is stored in sessionStorage) -->
+  <div class="modal-backdrop" id="login-overlay">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="login-title">
+      <h2 id="login-title">Dashboard Authentication</h2>
+      <p class="sub">Enter the proxy API key to access this dashboard. The key is
+         kept in your browser session only and is never embedded in the page.</p>
+      <div class="modal-error"></div>
+      <form id="login-form" autocomplete="off">
+        <div class="field">
+          <label for="f-login-key">Proxy API Key</label>
+          <input id="f-login-key" name="api_key" type="password"
+                 placeholder="Bearer key" required autocomplete="current-password" />
+        </div>
+        <div class="modal-foot">
+          <button type="submit" class="btn primary">Unlock</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    window.ZAI = {
+      adminBase: {{ admin_base | tojson }},
+      streamUrl: {{ stream_url | tojson }},
+      partialUrl: {{ partial_url | tojson }},
+      gridUrl: {{ grid_url | tojson }},
+      loginUrl: "/dashboard/login",
+      logoutUrl: "/dashboard/logout"
+    };
+  </script>
+  <script src="{{ url_for('static', path='dashboard.js') }}" defer></script>
+</body>
+</html>

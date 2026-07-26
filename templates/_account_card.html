@@ -1,0 +1,104 @@
+{# ============================================================================
+   Single account card. Rendered both on the main page (loop) and by the
+   /dashboard/partial/account/{id} endpoint for HTMX/JS swaps.
+
+   Expects in context:
+     acc        - account dict from manager.list_accounts()
+     defaults   - dict with text_model, vision_model
+     now_epoch  - float, server time (seconds) for countdown seeding
+   Custom filters (registered in routes/dashboard.py): status_label,
+   status_class, plan_label, fmt_num, pct_class.
+============================================================================ #}
+
+{# --------------------------------------------------------------------------
+   Macro: one quota window (progress bar + numbers + reset countdown).
+   Defined FIRST so it is in scope for the calls below.
+   kind: "tokens" shows Used/Left/Limit; "web" shows Used/Limit count.
+   -------------------------------------------------------------------------- #}
+{% macro quota_window(key, label, win, kind) %}
+  {% if win %}
+    {% set pct = (win.percentage or 0) | round(0, 'floor') | int %}
+    {% set cls = win.percentage | pct_class %}
+    <div class="quota" data-quota="{{ key }}">
+      <div class="quota-head">
+        <span class="label">{{ label }}</span>
+        <span class="pct {{ cls }}">{{ pct }}%</span>
+      </div>
+      <div class="bar"><span class="{{ cls }}" style="width: {{ [pct, 100] | min }}%"></span></div>
+      <div class="quota-foot">
+        <span class="nums">
+          {% if kind == 'web' %}
+            Used <b>{{ win.used | fmt_num }}</b> / <b>{{ win.limit | fmt_num }}</b>
+          {% else %}
+            Used <b>{{ win.used | fmt_num }}</b> ·
+            Left <b>{{ win.remaining | fmt_num }}</b> ·
+            Limit <b>{{ win.limit | fmt_num }}</b>
+          {% endif %}
+        </span>
+        <span class="countdown"
+              {% if win.seconds_until_reset is not none %}
+                data-reset-epoch="{{ (now_epoch + win.seconds_until_reset) | round(0) | int }}"
+              {% endif %}>—</span>
+      </div>
+    </div>
+  {% else %}
+    <div class="quota empty" data-quota="{{ key }}">
+      <div class="quota-head">
+        <span class="label">{{ label }}</span>
+        <span class="pct">—</span>
+      </div>
+      <div class="bar"><span style="width: 0%"></span></div>
+      <div class="quota-foot">
+        <span class="nums">no data</span>
+        <span class="countdown">—</span>
+      </div>
+    </div>
+  {% endif %}
+{% endmacro %}
+
+{% set q = acc.quota or {} %}
+{% set session = q.session %}
+{% set weekly = q.weekly %}
+{% set web = q.time_limit %}
+<article class="card {{ 'is-current' if acc.is_current else '' }}"
+         data-account-id="{{ acc.id }}">
+  <div class="card-head">
+    <div class="card-title">
+      <span class="name">{{ acc.id }}</span>
+      <span class="key">{{ acc.api_key or '—' }}</span>
+    </div>
+    <span class="badge {{ acc | status_class }}">{{ acc | status_label }}</span>
+  </div>
+
+  <div class="tags">
+    <span class="tag">priority <span class="mono">{{ acc.priority }}</span></span>
+    <span class="tag plan">{{ q.plan | plan_label }}</span>
+    <span class="tag">text <span class="mono">{{ defaults.text_model }}</span></span>
+    <span class="tag">vision <span class="mono">{{ defaults.vision_model }}</span></span>
+    {% if acc.failures %}
+      <span class="tag">{{ acc.failures }} fail{{ 's' if acc.failures != 1 else '' }}</span>
+    {% endif %}
+    {% if acc.quota_exhausted %}
+      <span class="tag exhausted">EXHAUSTED</span>
+    {% endif %}
+  </div>
+
+  {% if q.ok == false and q.error %}
+    <div class="quota-error">Quota fetch failed: {{ q.error }}</div>
+  {% endif %}
+
+  <div class="quotas">
+    {{ quota_window("session", "5-Hour Tokens", session, "tokens") }}
+    {{ quota_window("weekly", "Weekly Tokens", weekly, "tokens") }}
+    {{ quota_window("web", "Web Searches", web, "web") }}
+  </div>
+
+  <div class="card-foot">
+    <button class="btn small" data-action="switch" data-account-id="{{ acc.id }}">
+      Force Switch
+    </button>
+    <button class="btn small" data-action="refresh-one" data-account-id="{{ acc.id }}">
+      Refresh Quota
+    </button>
+  </div>
+</article>

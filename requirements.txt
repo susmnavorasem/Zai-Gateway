@@ -1,0 +1,11 @@
+fastapi>=0.110
+uvicorn[standard]>=0.27
+httpx>=0.27
+pydantic>=2.5
+loguru>=0.7
+python-dotenv>=1.0
+jinja2>=3.1
+
+# Test/dev dependencies (pytest, pytest-asyncio, respx) live in
+# requirements-dev.txt. Install with:
+#   pip install -r requirements.txt -r requirements-dev.txt

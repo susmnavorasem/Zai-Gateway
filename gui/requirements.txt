@@ -1,0 +1,6 @@
+﻿# ZAI Gateway Manager GUI dependencies
+PySide6>=6.6
+requests>=2.31
+Pillow>=10.0          # only needed to (re)generate icons via assets/make_icons.py
+psutil>=5.9           # optional: better process-tree control & uptime; app degrades gracefully without it
+pywin32>=306 ; sys_platform == "win32"   # optional: native .lnk shortcut creation

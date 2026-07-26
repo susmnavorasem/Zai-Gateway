@@ -1,0 +1,49 @@
+﻿# --- Secrets / local credentials (never commit) ---
+.env
+.env.*
+!.env.example
+accounts.json
+accounts.json.bak
+accounts_state.json
+accounts_state.json.bak.*
+*.bak
+*.bak.*
+*.tmp
+# ZCode local credential store, if copied into the repo
+credentials.json
+.zcode/
+
+# Keep the safe template
+!accounts.example.json
+
+# --- Python ---
+__pycache__/
+**/__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# --- Virtual environments ---
+.venv/
+venv/
+env/
+
+# --- Node (captcha-solver scripts/ dependencies) ---
+node_modules/
+
+# --- Logs (keep the folder via .gitkeep, never the runtime content) ---
+*.log
+logs/*
+!logs/.gitkeep
+
+# --- Editor / IDE ---
+.idea/
+.vscode/
+
+# --- Local agent/tool caches (not project content) ---
+.serena/

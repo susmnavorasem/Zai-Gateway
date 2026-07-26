@@ -1,0 +1,48 @@
+# --- Secrets & runtime state (must never be baked into the image) ---
+.env
+.env.*
+!.env.example
+accounts.json
+accounts_state.json
+*.pem
+*.key
+*.crt
+
+# --- Python caches ---
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# --- Virtual envs ---
+.venv/
+venv/
+env/
+
+# --- VCS / CI / editor ---
+.git/
+.gitignore
+.github/
+.idea/
+.vscode/
+
+# --- Docker / deploy artifacts (avoid recursive context bloat) ---
+Dockerfile
+.dockerignore
+docker-compose*.yml
+docker-compose.override.yml.example
+nginx.conf
+certs/
+backups/
+# Exclude scripts/ contents, but keep the container entrypoint in the image.
+scripts/*
+!scripts/entrypoint.sh
+
+# --- Misc ---
+*.log
+*.md

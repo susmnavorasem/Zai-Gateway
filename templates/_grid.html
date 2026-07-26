@@ -1,0 +1,4 @@
+{# Account cards grid body. Used by GET /dashboard/grid (HTMX 30s poll). #}
+{% for acc in accounts %}
+  {% include "_account_card.html" %}
+{% endfor %}

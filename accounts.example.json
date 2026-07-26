@@ -1,0 +1,14 @@
+﻿[
+  {
+    "id": "primary",
+    "api_key": "REPLACE_WITH_YOUR_ZAI_API_KEY",
+    "priority": 0,
+    "enabled": true
+  },
+  {
+    "id": "backup",
+    "api_key": "REPLACE_WITH_ANOTHER_ZAI_API_KEY",
+    "priority": 1,
+    "enabled": true
+  }
+]

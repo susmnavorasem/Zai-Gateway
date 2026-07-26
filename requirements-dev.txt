@@ -1,0 +1,17 @@
+# Development & test dependencies for ZAI Gateway.
+#
+# Install alongside the runtime stack:
+#   pip install -r requirements.txt -r requirements-dev.txt
+#
+# Pins mirror the known-good set documented in pytest.ini (newer
+# fastapi/starlette/jinja2 have a TemplateResponse cache-key incompatibility
+# that breaks dashboard rendering).
+
+# Runtime stack is pulled in transitively, but httpx is pinned here too because
+# the test suite imports it directly (respx rides on top of it).
+httpx>=0.27
+
+# Test runner + async + HTTP mocking.
+pytest>=8
+pytest-asyncio>=0.23
+respx>=0.21
